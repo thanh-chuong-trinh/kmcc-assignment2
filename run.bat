@@ -1,4 +1,4 @@
--- This run.bat file is created by Generative AI (Claude)
+# This run.bat file is created by Generative AI (Claude)
 @echo off
 rem run.bat - starts MySQL and PHP from XAMPP and opens the site. Close this window to stop the website.
 rem If XAMPP is not in C:\xampp or D:\xampp, run:  set XAMPP_DIR=E:\path\to\xampp  before run.bat
