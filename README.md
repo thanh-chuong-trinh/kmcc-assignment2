@@ -17,7 +17,7 @@ Close its window to stop the site. It looks for XAMPP in `C:\xampp` and `D:\xamp
 
 ```
 project2/
-  index.php  jobs.php  apply.php  about.php
+  index.php  jobs.php  search.php  apply.php  about.php
   header.inc  nav.inc  footer.inc  settings.php
   process_eoi.php     saves applications from apply.php into the eoi table
   login.php  logout.php  manage.php   manager login and the HR manager page
@@ -25,7 +25,7 @@ project2/
   styles/style.css    shared stylesheet
   styles/images/      images used by the CSS
 database.sql          one shared SQL file: jobs, eoi, users and about tables
-tests/eoi.php         isolated CLI checks for application submissions
+tests/eoi.php         isolated CLI checks for Apply, Jobs, About and Manager
 ```
 
 ## Database tables
@@ -37,7 +37,15 @@ tests/eoi.php         isolated CLI checks for application submissions
 | `users` | login.php, manage.php | Passwords are stored as hashes. Marker account: username `admin`, password `admin`. |
 | `about` | about.php | Each member's Part 1 and Part 2 contributions and the fun facts. Re-importing `database.sql` refreshes them. |
 
-## Checking Apply and EOI
+## Reviewing applications
+
+Open Manager Login in the footer. Use the marker account only in a local demo with fictional applicants. The shared credentials are public. Keep the demo off public hosting.
+
+Submit an application, note its EOI number, then find it in Manage. Filter by job or applicant, sort the results and change the status. Deleting by reference removes every application for that job after confirmation.
+
+The Jobs form sends its query to search.php, which reuses the jobs.php results page. OpenAI Codex assisted with this route, the footer link, integration tests and documentation.
+
+## Running integration tests
 
 See [the EOI test instructions and results](tests/README.md). The checks use a temporary database and do not change applications in `secondvolt`.
 

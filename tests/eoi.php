@@ -79,6 +79,8 @@ try {
         && strpos($body, 'novalidate') !== false, 'Apply posts locally with browser validation disabled');
     verify(strpos($body, '01/11/2026') === false && strpos($body, 'university test') === false,
         'Apply help matches current processing');
+    [$status, $body] = requestPage('search.php?q=SV101');
+    verify($status === 200 && str_contains($body, 'SV101') && !str_contains($body, 'SV205'), 'Search endpoint filters jobs');
     $valid = ['job_reference' => 'SV101', 'first_name' => 'Test', 'last_name' => 'User',
         'date_of_birth' => '25/03/2004', 'gender' => 'male', 'street_address' => '123 Test Street',
         'suburb' => 'Melbourne', 'state' => 'VIC', 'postcode' => '3000', 'email' => 'qa@example.com',
@@ -168,6 +170,7 @@ try {
         'Jobs: stored script escaped in title and list items');
     verify(mysqli_num_rows(mysqli_query($db, 'SELECT * FROM jobs')) === 2
         && rowCount($db) === 13, 'Jobs security checks preserve both tables');
+    require __DIR__ . '/manager.php';
     file_put_contents($site . '/settings.php', str_replace($testDb, $testDb . '_missing', $settings));
     [$status, $body] = requestPage('jobs.php');
     verify($status === 503 && strpos($body, $testDb) === false
