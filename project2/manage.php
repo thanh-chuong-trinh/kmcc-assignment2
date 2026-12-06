@@ -179,7 +179,7 @@ $current_page = 'manage';   // not in the main menu, so no menu item is highligh
 <!DOCTYPE html>
 <!--
   manage.php - HR manager page for Second Volt (login required)
-  Author: (your name and student ID), Group 6 (KMCC), COS10026
+  Author: Nguyen Tuan Minh (106393324), Group 6 (KMCC), COS10026
   Acknowledgements:
   - Shared header, footer and styles conventions by the team (see README.md).
   - Parts of this page were drafted with help from Claude (Anthropic) and reviewed and edited by the author.

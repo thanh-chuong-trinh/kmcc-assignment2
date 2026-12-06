@@ -1,7 +1,7 @@
 <?php $current_page = 'index'; ?>
 <!DOCTYPE html>
 <!--
-  index.html - Home page for Second Volt
+  index.php - Home page for Second Volt
   Author: Trinh Thanh Chuong (106392431), Group 6 (KMCC), COS10026
   Acknowledgements:
   - Shared header, footer and styles.css conventions by the team (see README.md).
