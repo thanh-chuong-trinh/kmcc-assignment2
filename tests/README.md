@@ -55,7 +55,8 @@ ACT starting with 0; it is not a complete Australian postal-address validator.
 
 Free text is stored as text, not pre-escaped HTML. Any management page that later
 displays EOI fields must use `htmlspecialchars($value, ENT_QUOTES, "UTF-8")`.
-Login/manage are not merged into main. Their separate branch was reviewed below.
+Login/manage were merged into main on 28 November 2026. The review below is of
+the earlier separate branch, kept for the record.
 
 The application handler and schema are ready for teammate review. Follow the
 repository's branch/PR review process before merging into main.

@@ -19,14 +19,23 @@ Close its window to stop the site. It looks for XAMPP in `C:\xampp` and `D:\xamp
 project2/
   index.php  jobs.php  apply.php  about.php
   header.inc  nav.inc  footer.inc  settings.php
-  process_eoi.php
-  search.php  manage.php   (to be added)
+  process_eoi.php     saves applications from apply.php into the eoi table
+  login.php  logout.php  manage.php   manager login and the HR manager page
   images/             page images
   styles/style.css    shared stylesheet
   styles/images/      images used by the CSS
-database.sql          one shared SQL file for all tables
+database.sql          one shared SQL file: jobs, eoi, users and about tables
 tests/eoi.php         isolated CLI checks for application submissions
 ```
+
+## Database tables
+
+| Table | Used by | Notes |
+| --- | --- | --- |
+| `jobs` | jobs.php | One row per position; the search bar queries every column. |
+| `eoi` | process_eoi.php, manage.php | Status is New, Current or Final (default New). process_eoi.php also creates it if it is missing. |
+| `users` | login.php, manage.php | Passwords are stored as hashes. Marker account: username `admin`, password `admin`. |
+| `about` | about.php | Each member's Part 1 and Part 2 contributions and the fun facts. Re-importing `database.sql` refreshes them. |
 
 ## Checking Apply and EOI
 

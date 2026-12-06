@@ -1,10 +1,60 @@
-<?php $current_page = 'about'; ?>
+<?php
+$current_page = 'about';
+
+/*
+ * Load the team members from the about table (see the about section of database.sql).
+ * - Each member's Part 1 and Part 2 contributions are stored one item per line.
+ * - The fun facts table is built from the same rows.
+ */
+require 'settings.php';
+
+/* Turn a text column with one item per line into <li> items. */
+function about_items($text)
+{
+    $out = '';
+    foreach (preg_split('/\R/', (string) $text) as $line) {
+        $line = trim($line);
+        if ($line !== '') {
+            $out .= '              <li>' . htmlspecialchars($line, ENT_QUOTES, 'UTF-8') . "</li>\n";
+        }
+    }
+    return $out;
+}
+
+/* Escape a value before printing it in the page. */
+function about_h($text)
+{
+    return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
+}
+
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$members = [];
+$error   = false;
+
+try {
+    $conn = mysqli_connect($host, $user, $pwd, $dbname);
+    mysqli_set_charset($conn, 'utf8mb4');
+    $result = mysqli_query(
+        $conn,
+        'SELECT student_id, full_name, part1_work, part2_work, quote_vi, quote_en, dream_job, coding_snack, hometown
+         FROM about ORDER BY display_order, full_name'
+    );
+    $members = mysqli_fetch_all($result, MYSQLI_ASSOC);
+    mysqli_free_result($result);
+    mysqli_close($conn);
+} catch (mysqli_sql_exception $e) {
+    error_log($e->getMessage());
+    $error = true;
+    http_response_code(503);
+}
+?>
 <!DOCTYPE html>
 <!--
-  about.html - About page for Second Volt
+  about.php - About page for Second Volt, member details loaded from the about table
   Author: Nguyen Tuan Minh (106393324), Group 6 (KMCC), COS10026
   Acknowledgements:
   - Shared header, footer and styles.css conventions by the team (see README.md).
+  - Part 2: the about table and the database loading were drafted with help from Claude (Anthropic) and reviewed by the team.
 -->
 <html lang="en">
 <head>
@@ -55,28 +105,32 @@
 
     <section class="container about-section" id="members" aria-labelledby="members-title">
       <h2 id="members-title">Team members</h2>
+<?php if ($error) { ?>
+      <p role="alert">We cannot load the team details right now. Please try again later.</p>
+<?php } elseif (count($members) === 0) { ?>
+      <p>No team members have been added yet.</p>
+<?php } else { ?>
       <dl class="member-list">
+<?php foreach ($members as $m) { ?>
         <div class="member">
-          <dt>Trinh Thanh Chuong (<span class="student-id">106392431</span>)</dt>
-          <dd>Contribution: index.html, styles.css</dd>
-          <dd class="quote"><q lang="vi">Có công mài sắt, có ngày nên kim.</q> (English: <q>With enough perseverance, an iron bar can be ground into a needle.</q>)</dd>
+          <dt><?php echo about_h($m['full_name']); ?> (<span class="student-id"><?php echo about_h($m['student_id']); ?></span>)</dt>
+          <dd class="member-work">
+            <p class="member-work-title">Project Part 1</p>
+            <ul>
+<?php echo about_items($m['part1_work']); ?>
+            </ul>
+          </dd>
+          <dd class="member-work">
+            <p class="member-work-title">Project Part 2</p>
+            <ul>
+<?php echo about_items($m['part2_work']); ?>
+            </ul>
+          </dd>
+          <dd class="quote"><q lang="vi"><?php echo about_h($m['quote_vi']); ?></q> (English: <q><?php echo about_h($m['quote_en']); ?></q>)</dd>
         </div>
-        <div class="member">
-          <dt>Nguyen Tuan Minh (<span class="student-id">106393324</span>)</dt>
-          <dd>Contribution: about.html, about section of styles.css</dd>
-          <dd class="quote"><q lang="vi">Không có gì quý hơn độc lập, tự do.</q> (English: <q>Nothing is more precious than independence and freedom.</q>)</dd>
-        </div>
-        <div class="member">
-          <dt>Ngô Mạnh Cường (<span class="student-id">105710919</span>)</dt>
-          <dd>Contribution: jobs.html, jobs section of styles.css</dd>
-          <dd class="quote"><q lang="vi">Thất bại là mẹ thành công.</q> (English: <q>Failure is the mother of success.</q>)</dd>
-        </div>
-        <div class="member">
-          <dt>Chu Lê Gia Khánh (<span class="student-id">106394068</span>)</dt>
-          <dd>Contribution: apply.html, apply section of styles.css</dd>
-          <dd class="quote"><q lang="vi">Đi một ngày đàng, học một sàng khôn.</q> (English: <q>Travel a day’s journey, and gain a basketful of wisdom.</q>)</dd>
-        </div>
+<?php } ?>
       </dl>
+<?php } ?>
     </section>
 
     <section class="container about-section" id="photo" aria-labelledby="photo-title">
@@ -89,6 +143,7 @@
 
     <section class="container about-section" id="facts" aria-labelledby="facts-title">
       <h2 id="facts-title">Fun facts</h2>
+<?php if (!$error && count($members) > 0) { ?>
       <div class="table-wrap">
         <table class="facts-table">
           <caption>Fun facts about our team</caption>
@@ -101,13 +156,15 @@
             </tr>
           </thead>
           <tbody>
-            <tr><th scope="row">Trinh Thanh Chuong</th><td>Sports Analyst</td><td>Soft Drinks</td><td>Hanoi</td></tr>
-            <tr><th scope="row">Nguyen Tuan Minh</th><td>Game Developer</td><td>Chips</td><td>Bac Ninh</td></tr>
-            <tr><th scope="row">Ngô Mạnh Cường</th><td>Web Developer</td><td>Pizza</td><td>Quang Ninh</td></tr>
-            <tr><th scope="row">Chu Lê Gia Khánh</th><td>Data Scientist</td><td>Coffee</td><td>Thanh Hoa</td></tr>
+<?php foreach ($members as $m) { ?>
+            <tr><th scope="row"><?php echo about_h($m['full_name']); ?></th><td><?php echo about_h($m['dream_job']); ?></td><td><?php echo about_h($m['coding_snack']); ?></td><td><?php echo about_h($m['hometown']); ?></td></tr>
+<?php } ?>
           </tbody>
         </table>
       </div>
+<?php } else { ?>
+      <p>Fun facts are not available right now.</p>
+<?php } ?>
     </section>
   </main>
 

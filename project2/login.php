@@ -1,7 +1,7 @@
 <?php
 /*
  * login.php - Manager login for manage.php
- * Author: (your name and student ID), Group 6 (KMCC), COS10026
+ * Author: Nguyen Tuan Minh (106393324), Group 6 (KMCC), COS10026
  * Acknowledgements:
  * - Shared header, footer and styles conventions by the team (see README.md).
  * - Parts of this page were drafted with help from Claude (Anthropic) and reviewed and edited by the author.
