@@ -121,7 +121,7 @@ try {
 
       <!-- Search bar: GET, so a search can be bookmarked and shared.
            The #job-search fragment brings the reloaded page back to the search bar and results. -->
-      <form class="job-search" id="job-search" method="get" action="jobs.php#job-search" role="search" aria-label="Search jobs">
+      <form class="job-search" id="job-search" method="get" action="search.php#job-search" role="search" aria-label="Search jobs">
         <label for="q">Search jobs</label>
         <div class="job-search-row">
           <input type="search" id="q" name="q" maxlength="60" value="<?php echo htmlspecialchars($q); ?>" placeholder="Try a title, skill or reference, e.g. design or SV101">

@@ -1,4 +1,4 @@
-# Apply / EOI QA
+# Second Volt integration tests
 
 Scope: Khánh's application form, server-side submission handler, EOI schema,
 and group integration/security QA. OpenAI Codex assisted with these tests and
@@ -19,7 +19,13 @@ PHP pages/includes to a temporary directory, and starts a temporary server on
 test database. The test removes its server, files and database when finished.
 It does not change the `secondvolt` database or the project's settings.
 
-## Verified 24 November 2026
+## Integrated site, 6 December 2026
+
+All 74 checks passed on 6 December 2026. Run the command above with PHP 8 and XAMPP. The suite also checks the search endpoint, database-backed About page and manager link. It submits two applications through Apply, checks manager access and filters, changes status, checks deletion confirmation and verifies logout. All deletion tests run in the disposable database.
+
+The optional --manager-review flag runs a historical diagnostic against an old branch. Omit it when checking the integrated site.
+
+## Earlier baseline, 24 November 2026
 
 Environment: PHP 8.3.36 and MariaDB 10.11.16.
 Apply/EOI and jobs: **55 checks, 0 failures** in the final combined run.
@@ -55,47 +61,3 @@ ACT starting with 0; it is not a complete Australian postal-address validator.
 
 Free text is stored as text, not pre-escaped HTML. Any management page that later
 displays EOI fields must use `htmlspecialchars($value, ENT_QUOTES, "UTF-8")`.
-Login/manage were merged into main on 28 November 2026. The review below is of
-the earlier separate branch, kept for the record.
-
-The application handler and schema are ready for teammate review. Follow the
-repository's branch/PR review process before merging into main.
-
-## Manager branch review - failures for Minh to fix
-
-Exact source: `origin/feature/login-manage` at
-`8431d490fbd2a058d8a760d2f4a988608425991e`. The tests use this pinned commit,
-not a moving branch, so the findings remain reproducible. Fetch it first if needed.
-Run the same command above with `--manager-review` appended.
-
-Final combined run: **67 checks, 6 failures**. The 55 Apply/EOI/jobs checks pass.
-The 12 manager diagnostics have 6 passes and 6 failures, representing these issues:
-
-| Priority | Reproduction / observed problem | Smallest fix owned by Minh |
-| --- | --- | --- |
-| P1 | login.php, logout.php and manage.php are at repo root while settings and public pages are under project2. The required project2 routes are absent. | Put manager pages in project2 and reconcile their includes with the shared page structure. |
-| P1 | `php -n -l manage.php` fails on line 14: `1. Access control` is PHP code, not a comment. Line 28 has the same defect. GET cannot reach the access-control redirect. | Comment those two headings, then lint and rerun access-control tests. |
-| P1 | After temporary relocation, login cannot use the shared DB: login line 30 and manage line 55 pass undefined `$sql_db`; settings defines `$dbname`. | Use `$dbname` consistently; retain the shared settings file. |
-| P2 | After the temporary DB alias described below, POST `username[]=admin` or `password[]=wrong` causes HTTP 500 (trim/password_verify TypeError). | Check username and password are strings before string operations; apply the same boundary checks to manage GET/POST and CSRF input. |
-
-The failed redirect check is a consequence of the parse error, not proof that
-working access control can be bypassed. The sixth failure is the second malformed
-credential case, not a separate security vulnerability.
-
-To examine login logic beyond the blockers, the script copies the exact branch
-files into the temporary site and adds `$sql_db=$dbname` **only to temporary
-settings**. Under those diagnostic conditions: admin/admin works, the password
-is hashed, successful login rotates the session ID, SQL-injection login is denied,
-reflected script is escaped, and logout invalidates the previous session.
-These conditional passes do not mean the submitted branch works as-is.
-
-Source inspection also found that Minh's header contains a full HTML document,
-while the existing project pages already supply doctype/head/body. Blindly
-replacing the shared header would nest HTML documents; reconcile templates when
-integrating. The new root manager-block.css is not linked by that header.
-
-Blocked by the unmodified manage.php parse error: real EOI listing/filter/sort,
-status updates/deletion, stored-XSS rendering, CSRF and authenticated/unauthenticated
-access tests. These must be rerun after Minh's fixes; they are not marked passed.
-No teammate source, real applications, production sessions or main branch was
-changed by the diagnostic script. All its files, sessions and DB are disposable.
